@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dollytap"
+  short_description: "Make UI films with camera moves and soft sound"
+  default_prompt: "Use $dollytap to turn this interface into a short product film with precise cursor movement and soft interaction sounds."
