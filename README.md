@@ -1,51 +1,54 @@
-# Dollytap
+# Storyboard
 
-Turn a Figma frame or a working interface into a short product film. The camera follows the cursor, the chart responds to the pointer, and the sound lands on the same frame.
+A motion skill for turning interfaces into short product films. Plan the shots, follow the cursor and time each sound to a visible action.
 
-A motion skill by **Oğuz** · [@moguzbulbul](https://x.com/moguzbulbul) · [oguz.design](https://oguz.design)
+Created by **Oğuz** · [@moguzbulbul](https://x.com/moguzbulbul) · [oguz.design](https://oguz.design)
 
-[![A cursor moves through a week of listening data, then switches the interface from dark to light](media/preview.gif)](media/example.mp4)
+[![Searchable Insights · chart scrubbing, appearance change and prompt detail](media/preview.gif)](https://cdn.sanity.io/files/9asf15ub/production/72ad10043fec40ae3ad6ff0fe7f54bcc508be8d6.mp4)
 
-[Watch with sound · 6 seconds, 60 fps](https://github.com/moguzbulbul/dollytap/releases/download/v1.0.0/dollytap-demo.mp4) · [Download the skill](https://github.com/moguzbulbul/dollytap/releases/download/v1.0.0/dollytap.zip) · [View the scene](example-scene.py)
+[Watch Searchable Insights with sound](https://cdn.sanity.io/files/9asf15ub/production/72ad10043fec40ae3ad6ff0fe7f54bcc508be8d6.mp4) · [Download the skill](https://github.com/moguzbulbul/storyboard-animation/releases/download/v1.1.0/storyboard-animation.zip) · [Read the shot notes](references/searchable.md)
 
-## Try it
+## Searchable Insights
 
-Give your agent a design or a running interface and one interaction to follow. Include the fonts, icons and any states that the viewer should see.
+This is the original portfolio film from [oguz.design](https://oguz.design). The [full-resolution MP4](media/example.mp4) runs for 20.52 seconds at 1920 × 1440 and 60 fps. The GIF is a silent preview.
 
-> Use $dollytap to make an eight-second film of this analytics screen. Follow the cursor from the chart into the detail view. Keep the selected date in frame. End on the whole interface. Use soft taps and no music.
+| Time | What to watch |
+| --- | --- |
+| 0:00 | The camera opens on the chart and moves to the metric selector. |
+| 0:03 | The cursor scrubs through dates. The tooltip and quiet ticks follow the bars. |
+| 0:07 | Two model highlights bring individual series forward. |
+| 0:10 | The appearance menu opens. The same data stays in place as the interface turns light. |
+| 0:13 | The metric switches back to visibility. A prompt opens to show the breakdown. |
+| 0:18 | The camera pulls back and holds on the complete interface. |
 
-For an approved video, ask for a sound pass on its own.
-
-> Use $dollytap to remix this clip. Add a tick when the cursor crosses each point and a soft click when the panel opens. Preserve the video stream.
-
-## Inside the skill
-
-- **Camera** · Use a continuous move for one interaction, or cut between details for a longer tour. [Two annotated edits](references/searchable.md) show the timing tradeoffs.
-- **Interface** · Drive hover, press, chart data and theme changes from a shared timeline. The [example scene](example-scene.py) uses sample listening data and generates its own sound cues.
-- **Sound** · Synthesize taps, ticks, settling sounds and soft air movement. Optionally mix a local music bed under the interactions. The [mixer](scripts/soft_mix.py) copies the video track.
-- **Review** · [Decode the export](scripts/audit.py) to check timing, audio peaks, frame count and size. Inspect the resulting contact sheet against the design.
+The skill includes the film’s [10 camera groups](references/insights-shots.json) and [41 sound cues](references/insights-cues.json). The [timing guide](references/searchable.md) compares this edit with a continuous camera move. Both use one clock for the interface, pointer, camera and sound.
 
 ## Install
 
-Download [dollytap.zip](https://github.com/moguzbulbul/dollytap/releases/download/v1.0.0/dollytap.zip). The archive contains a single `dollytap/` folder with the skill, scene, scripts and timing references. The preview media stays in this repository.
+Download [storyboard-animation.zip](https://github.com/moguzbulbul/storyboard-animation/releases/download/v1.1.0/storyboard-animation.zip). It contains a single `storyboard-animation/` folder with the skill, scripts and timing references. The movie and GIF stay outside the installation.
 
-For Codex, extract the folder into `$CODEX_HOME/skills` (usually `~/.codex/skills`). Open a new session and call `$dollytap`. For another agent that accepts skill archives, import the ZIP and check that it can run local Python scripts and FFmpeg.
+For Codex, extract the folder into `$CODEX_HOME/skills` (usually `~/.codex/skills`). Open a new session and call `$storyboard-animation`. For agents that import skill archives, upload the ZIP and check that local Python and FFmpeg are available.
 
-## Render the example
+## Try it
 
-Use Python 3.9 or newer, FFmpeg with libx264 and ffprobe. Run the following from the extracted folder in a new virtual environment. The commands use a fresh output directory because the tools protect existing files.
+Give your agent the design or working interface, the fonts and icons, and one interaction to follow.
+
+> Use $storyboard-animation to make a short film of this analytics screen. Start on the chart, follow the cursor across three dates, switch themes and open the row explaining the change. End on the whole interface. Use soft clicks and keep the music low.
+
+## Try the sound cues on the film
+
+Use Python 3.9 or newer, FFmpeg with libx264 and ffprobe. From this repository, run the steps below in a fresh directory for outputs. If you installed the ZIP, first save the [portfolio movie](https://github.com/moguzbulbul/storyboard-animation/releases/download/v1.1.0/Searchable-Insights-Soft.mp4) as `media/example.mp4` in the extracted folder.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
 mkdir -p renders
-python3 example-scene.py > renders/cues.json
-python3 scripts/motion.py example-scene.py renders/silent.mp4 --seconds 6 --width 1440 --fps 60
-python3 scripts/soft_mix.py renders/silent.mp4 renders/cues.json renders/film.mp4
-python3 scripts/audit.py renders/film.mp4 renders/proof.jpg --times 0 1.5 2.5 3.7 4.3 5.9
+ffmpeg -v error -n -i media/example.mp4 -map 0:v:0 -c:v copy -an renders/silent.mp4
+python3 scripts/soft_mix.py renders/silent.mp4 references/insights-cues.json renders/effects.mp4
+python3 scripts/audit.py renders/effects.mp4 renders/proof.jpg --times 0 2.53 4.7 10.3 11.7 15.8 20.4
 ```
 
-The demo uses Helvetica Neue on macOS, with Arial or DejaVu Sans as fallbacks. Set `DOLLYTAP_FONT` to a local TTF path to choose another font. The sounds are synthesized locally. No font files, music tracks or API keys are required in the archive.
+This exercise keeps the video stream intact and synthesizes a separate effects-only mix. The original movie keeps its complete soundtrack. The release includes no standalone music track, font files or original project files.
 
-The renderer executes Python scene files. Review any scene you get from someone else before running it.
+For a new film, use the [scene contract](SKILL.md) with your own interface. The [renderer](scripts/motion.py) runs Python code, so inspect a scene from another author before rendering.
